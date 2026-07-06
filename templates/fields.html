@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Định nghĩa trường — {{ research.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📋 Định nghĩa trường dữ liệu</h1>
+  <a href="{{ url_for('research_view', rid=research.id) }}" class="btn btn-outline">← Quay lại</a>
+</div>
+<div class="card">
+  <p style="margin-bottom:16px;color:var(--text-light);">
+    Định nghĩa các trường dữ liệu cần thu thập cho nghiên cứu <strong>{{ research.title }}</strong>.
+    Mỗi dòng là một trường. JSON array format.
+  </p>
+
+  <form method="POST">
+    <label>Định nghĩa trường (JSON)</label>
+    <textarea name="fields_json" rows="20" style="font-family:'SF Mono','Menlo',monospace;font-size:0.85rem;">{% if fields %}{{ fields|tojson(indent=2) }}{% endif %}</textarea>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">💾 Lưu</button>
+      <button type="button" class="btn btn-outline" onclick="addSampleFields()">📝 Mẫu CRF mũi xoang</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const sampleFields = [
+  {"name":"Tuổi","type":"number","required":true},
+  {"name":"Giới","type":"select","options":["Nam","Nữ"],"required":true},
+  {"name":"Mã bệnh án","type":"text","required":true},
+  {"name":"Chẩn đoán","type":"select","options":["VX mạn không polyp","VX mạn có polyp","Polyp mũi đơn thuần","U nhú đảo ngược","U mạch","Khác"]},
+  {"name":"Triệu chứng chính","type":"select","options":["Ngạt mũi","Chảy mũi","Đau mặt","Giảm ngửi","Hắt hơi","Chảy máu cam"]},
+  {"name":"Thời gian triệu chứng (tháng)","type":"number"},
+  {"name":"SNOT-22 trước mổ","type":"number"},
+  {"name":"Nội soi trước mổ","type":"text"},
+  {"name":"CT Lund-Mackay","type":"number"},
+  {"name":"Phương pháp điều trị","type":"text"},
+  {"name":"Phẫu thuật","type":"select","options":["FESS","FESS + Polypectomy","Septoplasty","Turbinoplasty","Không PT"]},
+  {"name":"SNOT-22 sau mổ","type":"number"},
+  {"name":"Nội soi sau mổ","type":"text"},
+  {"name":"Biến chứng","type":"select","options":["Không","Chảy máu","Dính","Nhiễm trùng","Tái phát","Khác"]},
+  {"name":"Tái khám (tháng)","type":"number"},
+  {"name":"Kết quả","type":"select","options":["Tốt","Khá","Trung bình","Kém"]},
+  {"name":"Ghi chú","type":"text"}
+];
+
+function addSampleFields() {
+  document.querySelector('[name=fields_json]').value = JSON.stringify(sampleFields, null, 2);
+}
+</script>
+{% endblock %}

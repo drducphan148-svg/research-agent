@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Số liệu — {{ research.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📊 Số liệu nghiên cứu</h1>
+  <div>
+    <span style="margin-right:12px;font-size:0.9rem;color:var(--text-light);">Tổng: <strong>{{ patients|length }}</strong> BN</span>
+    <a href="{{ url_for('data_entry', rid=research.id) }}" class="btn btn-primary">➕ Nhập</a>
+    <a href="{{ url_for('export_data', rid=research.id) }}" class="btn btn-success">📥 Export .xlsx</a>
+    <a href="{{ url_for('research_view', rid=research.id) }}" class="btn btn-outline">← Quay lại</a>
+  </div>
+</div>
+
+{% if patients %}
+<!-- Bảng dữ liệu -->
+<div class="card" style="padding:0;overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Mã BN</th>
+        {% for f in fields %}<th>{{ f.field_name }}</th>{% endfor %}
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ p.patient_code }}</td>
+        {% for f in fields %}
+        <td>{{ p.data_obj.get(f.field_name, '') }}</td>
+        {% endfor %}
+        <td>
+          <form method="POST" action="{{ url_for('data_delete', rid=research.id, pid=p.id) }}" onsubmit="return confirm('Xoá?')" style="display:inline;">
+            <button class="btn btn-sm btn-danger">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <p>Chưa có dữ liệu bệnh nhân.</p>
+  <a href="{{ url_for('data_entry', rid=research.id) }}" class="btn btn-primary" style="margin-top:12px;">➕ Nhập bệnh nhân đầu tiên</a>
+</div>
+{% endif %}
+{% endblock %}

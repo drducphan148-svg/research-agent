@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Nhập liệu — {{ research.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>➕ Nhập liệu bệnh nhân</h1>
+  <div>
+    <a href="{{ url_for('data_view', rid=research.id) }}" class="btn btn-outline">📊 Xem số liệu</a>
+    <a href="{{ url_for('research_view', rid=research.id) }}" class="btn btn-outline">← Quay lại</a>
+  </div>
+</div>
+
+{% if not fields %}
+<div class="card">
+  <div class="empty">
+    <p>⚠️ Chưa có định nghĩa trường dữ liệu.</p>
+    <p>Vui lòng <a href="{{ url_for('fields_edit', rid=research.id) }}">tạo định nghĩa trường</a> trước khi nhập liệu.</p>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <form method="POST">
+    <div class="form-row">
+      <div>
+        <label>Mã bệnh nhân</label>
+        <input name="patient_code" placeholder="VD: BN001" required>
+      </div>
+    </div>
+    <hr style="margin:16px 0;border:none;border-top:1px solid var(--border);">
+    {% for f in fields %}
+    <div class="form-row">
+      <div>
+        <label>
+          {{ f.field_name }}
+          {% if f.required %}<span style="color:var(--danger);">*</span>{% endif %}
+          <span style="font-weight:400;color:var(--text-light);font-size:0.8rem;">({{ f.field_type }})</span>
+        </label>
+        {% if f.field_type == 'number' %}
+          <input type="number" step="any" name="field_{{ f.id }}" {% if f.required %}required{% endif %}>
+        {% elif f.field_type == 'date' %}
+          <input type="date" name="field_{{ f.id }}">
+        {% elif f.field_type == 'checkbox' %}
+          <input type="hidden" name="field_{{ f.id }}" value="0">
+          <label style="font-weight:400;display:flex;align-items:center;gap:8px;margin-top:4px;">
+            <input type="checkbox" name="field_{{ f.id }}" value="1"> Có
+          </label>
+        {% elif f.field_type in ('select', 'radio') and f.field_options %}
+          {% set options = f.field_options if f.field_options is string else f.field_options|tojson %}
+          <select name="field_{{ f.id }}">
+            <option value="">— Chọn —</option>
+            {% for opt in (f.field_options if f.field_options is iterable and f.field_options is not string else []) %}
+            <option value="{{ opt }}">{{ opt }}</option>
+            {% endfor %}
+          </select>
+        {% elif f.field_type == 'textarea' %}
+          <textarea name="field_{{ f.id }}" rows="3"></textarea>
+        {% else %}
+          <input name="field_{{ f.id }}" {% if f.required %}required{% endif %}>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">💾 Lưu bệnh nhân</button>
+      <button type="submit" class="btn btn-outline" onclick="this.form.querySelector('[name=_addmore]')?.remove()">💾 Lưu & nhập tiếp</button>
+      <a href="{{ url_for('data_view', rid=research.id) }}" class="btn btn-outline">Huỷ</a>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Parse field_options from JSON string if needed
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('select').forEach(function(sel) {
+    // options already handled in template
+  });
+});
+</script>
+{% endblock %}

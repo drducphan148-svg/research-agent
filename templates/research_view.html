@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ research.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>📋 {{ research.title }}</h1>
+    <p style="color:var(--text-light);font-size:0.85rem;">
+      <span class="tag tag-{{ research.status }}">{{ research.status }}</span>
+      <span class="tag tag-draft">{{ research_types.get(research.research_type, research.research_type) }}</span>
+      Tạo: {{ research.created_at[:10] if research.created_at else '' }}
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('research_edit', rid=research.id) }}" class="btn btn-primary">✏️ Sửa</a>
+    <a href="{{ url_for('fields_edit', rid=research.id) }}" class="btn btn-outline">📋 Định nghĩa trường</a>
+    <a href="{{ url_for('data_entry', rid=research.id) }}" class="btn btn-outline">➕ Nhập liệu</a>
+    <a href="{{ url_for('data_view', rid=research.id) }}" class="btn btn-outline">📊 Xem số liệu</a>
+    <a href="{{ url_for('discussion', rid=research.id) }}" class="btn btn-outline">💬 Bàn luận</a>
+    <a href="{{ url_for('export_proposal', rid=research.id) }}" class="btn btn-success btn-sm">📄 Export .docx</a>
+    <a href="{{ url_for('export_data', rid=research.id) }}" class="btn btn-success btn-sm">📊 Export .xlsx</a>
+  </div>
+</div>
+
+<!-- Proposal sections -->
+<div class="card">
+  <h3>1. ĐẶT VẤN ĐỀ</h3>
+  <div style="white-space:pre-wrap;font-size:0.9rem;">{{ research.background or 'Chưa cập nhật.' }}</div>
+</div>
+
+<div class="card">
+  <h3>2. MỤC TIÊU NGHIÊN CỨU</h3>
+  <div style="white-space:pre-wrap;font-size:0.9rem;">{{ research.objectives or 'Chưa cập nhật.' }}</div>
+</div>
+
+<div class="card">
+  <h3>3. ĐỐI TƯỢNG VÀ PHƯƠNG PHÁP</h3>
+  <div style="white-space:pre-wrap;font-size:0.9rem;">{{ research.methods or 'Chưa cập nhật.' }}</div>
+</div>
+
+<div class="card">
+  <h3>4. DỰ KIẾN KẾT QUẢ</h3>
+  <div style="white-space:pre-wrap;font-size:0.9rem;">{{ research.expected_results or 'Chưa cập nhật.' }}</div>
+</div>
+
+<!-- Fields -->
+<div class="card">
+  <h3>📋 Định nghĩa trường dữ liệu</h3>
+  {% if fields %}
+  <table>
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Loại</th><th>Bắt buộc</th></tr>
+    </thead>
+    <tbody>
+      {% for f in fields %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ f.field_name }}</td>
+        <td>{{ f.field_type }}</td>
+        <td>{{ '✅' if f.required else '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty" style="padding:16px;">Chưa có định nghĩa trường. <a href="{{ url_for('fields_edit', rid=research.id) }}">Tạo ngay</a></p>
+  {% endif %}
+</div>
+
+<!-- Data summary -->
+<div class="card">
+  <h3>📊 Số liệu <span class="badge" style="background:var(--accent);color:white;padding:0 10px;border-radius:10px;">{{ patients|length }} BN</span></h3>
+  {% if patients %}
+  <table>
+    <thead>
+      <tr>
+        <th>Mã BN</th>
+        {% for f in fields[:5] %}<th>{{ f.field_name }}</th>{% endfor %}
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in patients[:10] %}
+      <tr>
+        <td>{{ p.patient_code }}</td>
+        {% for f in fields[:5] %}
+        <td>{{ p.data_obj.get(f.field_name, '')[:30] }}</td>
+        {% endfor %}
+        <td><a href="{{ url_for('data_view', rid=research.id) }}" class="btn btn-sm btn-outline">Xem</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if patients|length > 10 %}<p style="margin-top:8px;color:var(--text-light);font-size:0.85rem;">… và {{ patients|length - 10 }} bệnh nhân khác</p>{% endif %}
+  {% else %}
+  <p class="empty" style="padding:16px;">Chưa có dữ liệu. <a href="{{ url_for('data_entry', rid=research.id) }}">Nhập bệnh nhân đầu tiên</a></p>
+  {% endif %}
+</div>
+
+<!-- Discussion -->
+<div class="card">
+  <h3>💬 Bàn luận</h3>
+  {% if discussion %}
+    {% for d in discussion %}
+    <div style="white-space:pre-wrap;font-size:0.9rem;margin-bottom:12px;padding:12px;background:var(--bg);border-radius:6px;">
+      <strong>{{ d.section }}</strong><br>{{ d.content[:500] }}
+      {% if d.content|length > 500 %}…{% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <p class="empty" style="padding:16px;">Chưa viết bàn luận. <a href="{{ url_for('discussion', rid=research.id) }}">Viết ngay</a></p>
+  {% endif %}
+</div>
+
+<!-- Danger Zone -->
+<div class="card" style="border:1px solid var(--danger);">
+  <h3 style="color:var(--danger);">⚠️ Vùng nguy hiểm</h3>
+  <form method="POST" action="{{ url_for('research_delete', rid=research.id) }}" onsubmit="return confirm('Xoá đề tài này? Toàn bộ dữ liệu sẽ mất.')">
+    <button type="submit" class="btn btn-danger">🗑️ Xoá đề tài</button>
+  </form>
+</div>
+{% endblock %}

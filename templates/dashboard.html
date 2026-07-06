@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Research Agent — Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📊 Dashboard</h1>
+  <a href="{{ url_for('research_new') }}" class="btn btn-primary">➕ Đề tài mới</a>
+</div>
+
+{% if research_list %}
+<div class="card" style="padding:0;overflow:hidden;">
+  <table>
+    <thead>
+      <tr>
+        <th>Tên đề tài</th>
+        <th>Loại</th>
+        <th>Trạng thái</th>
+        <th style="text-align:center;">BN</th>
+        <th>Cập nhật</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in research_list %}
+      <tr>
+        <td><a href="{{ url_for('research_view', rid=r.id) }}" style="color:var(--primary);font-weight:600;">{{ r.title }}</a></td>
+        <td><span class="tag tag-draft">{{ research_types.get(r.research_type, r.research_type) }}</span></td>
+        <td><span class="tag tag-{{ r.status }}">{{ r.status }}</span></td>
+        <td style="text-align:center;">{{ r.patient_count }}</td>
+        <td style="font-size:0.8rem;color:var(--text-light);">{{ r.updated_at[:10] if r.updated_at else '' }}</td>
+        <td>
+          <a href="{{ url_for('research_view', rid=r.id) }}" class="btn btn-sm btn-outline">Mở</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <div style="font-size:3rem;">📋</div>
+  <h3>Chưa có đề tài nào</h3>
+  <p>Bắt đầu bằng cách tạo đề tài nghiên cứu mới.</p>
+  <a href="{{ url_for('research_new') }}" class="btn btn-primary" style="margin-top:16px;">➕ Tạo đề tài đầu tiên</a>
+</div>
+{% endif %}
+{% endblock %}

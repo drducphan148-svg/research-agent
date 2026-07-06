@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa đề tài' if research else 'Đề tài mới' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ '✏️ Sửa đề cương' if research else '➕ Đề tài nghiên cứu mới' }}</h1>
+  {% if research %}
+  <a href="{{ url_for('research_view', rid=research.id) }}" class="btn btn-outline">← Quay lại</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-row">
+      <div style="grid-column:1/-1;">
+        <label>Tên đề tài *</label>
+        <input name="title" value="{{ research.title if research else '' }}" required placeholder="Ví dụ: Đánh giá kết quả phẫu thuật nội soi mũi xoang...">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>Loại nghiên cứu</label>
+        <select name="research_type">
+          {% for key, label in research_types.items() %}
+          <option value="{{ key }}" {% if research and research.research_type == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Trạng thái</label>
+        <select name="status">
+          <option value="draft" {% if research and research.status == 'draft' %}selected{% endif %}>Draft — Nháp</option>
+          <option value="ongoing" {% if research and research.status == 'ongoing' %}selected{% endif %}>Ongoing — Đang thu thập</option>
+          <option value="completed" {% if research and research.status == 'completed' %}selected{% endif %}>Completed — Hoàn thành</option>
+        </select>
+      </div>
+    </div>
+
+    {% if not research %}
+    <div class="form-row" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+      <div style="grid-column:1/-1;">
+        <label>📝 Mô tả nội dung chính (dùng AI sinh đề cương)</label>
+        <textarea name="objectives" rows="3" placeholder="Ví dụ: Nghiên cứu về đặc điểm lâm sàng và kết quả phẫu thuật nội soi điều trị viêm xoang mạn có polyp mũi tại bệnh viện ...">Nghiên cứu về đặc điểm lâm sàng, cận lâm sàng và đánh giá kết quả điều trị</textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div style="grid-column:1/-1;">
+        <label>Ghi chú thêm cho AI</label>
+        <textarea name="methods_notes" rows="2" placeholder="Thời gian, địa điểm, tiêu chuẩn chọn bệnh, cỡ mẫu..."></textarea>
+        <p style="font-size:0.8rem;color:var(--text-light);margin-top:4px;">
+        {% if has_ai %}
+        🤖 AI sẽ tự động sinh Đặt vấn đề, Mục tiêu, Phương pháp, Kết quả dự kiến.
+        {% else %}
+        ⚠️ Chưa có API key AI. Bạn sẽ nhập thủ công hoặc cấu hình API trong Settings.
+        {% endif %}
+        </p>
+      </div>
+    </div>
+    {% else %}
+    <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+      <h3 style="margin-bottom:8px;">1. ĐẶT VẤN ĐỀ</h3>
+      <textarea name="background" rows="8">{{ research.background }}</textarea>
+
+      <h3 style="margin-top:16px;margin-bottom:8px;">2. MỤC TIÊU NGHIÊN CỨU</h3>
+      <textarea name="objectives" rows="6">{{ research.objectives }}</textarea>
+
+      <h3 style="margin-top:16px;margin-bottom:8px;">3. ĐỐI TƯỢNG VÀ PHƯƠNG PHÁP</h3>
+      <textarea name="methods" rows="10">{{ research.methods }}</textarea>
+
+      <h3 style="margin-top:16px;margin-bottom:8px;">4. DỰ KIẾN KẾT QUẢ</h3>
+      <textarea name="expected_results" rows="6">{{ research.expected_results }}</textarea>
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {{ '💾 Lưu đề cương' if research else '🚀 Tạo đề tài' }}
+      </button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Huỷ</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
